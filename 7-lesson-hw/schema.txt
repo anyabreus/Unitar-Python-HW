@@ -1,0 +1,28 @@
+Домашнє завдання 7, крок A: схема бази моєї програми
+=====================================================
+
+Програма: renovation calculator
+Що зберігає база: дані по витратах на ремонт по категоріях
+
+Таблиця 1: categories
+    стовпець          тип        правила (PK, NOT NULL, UNIQUE, FK → ...)
+    id                INTEGER    PRIMARY KEY AUTOINCREMENT
+    name              TEXT       NOT NULL UNIQUE
+
+Таблиця 2: units
+    стовпець          тип        правила
+    id                INTEGER    PRIMARY KEY AUTOINCREMENT
+    name              TEXT       NOT NULL UNIQUE
+
+Таблиця 3: renovation_items
+    стовпець          тип        правила
+    id                INTEGER    PRIMARY KEY AUTOINCREMENT
+    category_id       INTEGER    FOREIGN KEY → categories(id) NOT NULL
+    name              TEXT       NOT NULL UNIQUE
+    quantity          INTEGER    NOT NULL CHECK (quantity > 0)
+    unit_id           INTEGER    FOREIGN KEY → units(id) NOT NULL
+    price             INTEGER    NOT NULL CHECK (price >= 0)
+
+Зв'язки:
+    renovation_items.category_id → categories.id (одна категорія може зустрічатись в декількох записах)
+    renovation_items.unit_id → units.id (одна одиниця вимірювання може зустрічатись в декількох записах)
