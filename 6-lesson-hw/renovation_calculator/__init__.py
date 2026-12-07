@@ -2,7 +2,7 @@
 
 __version__ = "1.0.0"
 
-from .config import APARTMENT_SIZE, CATEGORIES, DATA_FILE
+from .config import APARTMENT_SIZE, CATEGORIES, DB_FILE
 from .data_loader import load_data
 from .exceptions import DataFileError
 from .report import show_report
@@ -16,7 +16,7 @@ from .services import (
 __all__ = [
     "APARTMENT_SIZE",
     "CATEGORIES",
-    "DATA_FILE",
+    "DB_FILE",
     "DataFileError",
     "calculate_category_cost",
     "calculate_renovation_cost",

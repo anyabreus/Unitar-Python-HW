@@ -2,7 +2,7 @@ import streamlit as st
 from renovation_calculator import (
     APARTMENT_SIZE,
     CATEGORIES,
-    DATA_FILE,
+    DB_FILE,
     DataFileError,
     calculate_category_cost,
     calculate_renovation_cost,
@@ -32,9 +32,10 @@ category = st.sidebar.selectbox("Категорія", ["Всі", *CATEGORIES])
 try:
     if uploaded is None:
         st.info(
-            "Показано приклад data/renovation.csv. Завантаж свій файл, щоб розрахувати показники по ньому"
+            "Показано дані з бази 7-lesson-hw/my_app.db. "
+            "Завантаж CSV, щоб використати власні дані."
         )
-    renovation_items, warnings = load_data(uploaded or DATA_FILE)
+    renovation_items, warnings = load_data(uploaded or DB_FILE)
 
     report_items = (
         renovation_items
@@ -58,7 +59,7 @@ try:
         warnings,
     )
 except DataFileError as error:
-    st.error(f"Помилка з файлом з даними. {error}")
+    st.error(f"Помилка з джерелом даних. {error}")
 except ZeroDivisionError as error:
     st.error(f"Помилка: {error}")
 except ValueError as error:

@@ -1,8 +1,10 @@
 import csv
+import sqlite3
 from io import StringIO
 from os import PathLike
+from pathlib import Path
 
-from .config import CATEGORIES
+from .config import CATEGORIES, DB_FILE
 from .exceptions import DataFileError, InvalidRowError
 
 
@@ -52,26 +54,62 @@ def parse_row(row):
     }
 
 
-def _read_rows(file):
-    reader = csv.DictReader(file)
+def _read_rows(rows):
     renovation_items, warnings = [], []
-    for line_number, row in enumerate(reader, start=2):
+    for record_number, row in enumerate(rows, start=1):
         try:
             renovation_items.append(parse_row(row))
         except InvalidRowError as error:
-            warnings.append(f"Помилка у рядку {line_number}: {error}")
+            warnings.append(f"Помилка у записі {record_number}: {error}")
     return renovation_items, warnings
 
 
-def load_data(source):
-    try:
-        if isinstance(source, (str, PathLike)):
-            with open(source, encoding="utf-8-sig") as file:
-                return _read_rows(file)
+def _read_csv(file):
+    return _read_rows(csv.DictReader(file))
 
-        content = source.getvalue().decode("utf-8-sig")
-        return _read_rows(StringIO(content))
-    except FileNotFoundError as error:
-        raise DataFileError(f"Файл не знайдено: {source}") from error
-    except PermissionError as error:
-        raise DataFileError(f"Доступ до файлу {source} відхилено") from error
+
+def load_data(source=DB_FILE):
+    if not isinstance(source, (str, PathLike)):
+        try:
+            content = source.getvalue().decode("utf-8-sig")
+        except (AttributeError, UnicodeDecodeError) as error:
+            raise DataFileError("Не вдалося прочитати завантажений CSV файл") from error
+        return _read_csv(StringIO(content))
+
+    source_path = Path(source)
+    if source_path.suffix.lower() == ".csv":
+        try:
+            with source_path.open(encoding="utf-8-sig", newline="") as file:
+                return _read_csv(file)
+        except (OSError, UnicodeDecodeError, csv.Error) as error:
+            raise DataFileError(
+                f"Не вдалося прочитати CSV файл {source_path}: {error}"
+            ) from error
+
+    try:
+        database_path = source_path.resolve()
+        connection = sqlite3.connect(
+            f"file:{database_path.as_posix()}?mode=ro", uri=True
+        )
+        connection.row_factory = sqlite3.Row
+        try:
+            rows = connection.execute("""
+                SELECT
+                    c.name AS category,
+                    ri.name AS name,
+                    ri.quantity AS quantity,
+                    u.name AS unit,
+                    ri.price AS price
+                FROM renovation_items as ri
+                JOIN categories as c ON ri.category_id = c.id
+                JOIN units as u ON ri.unit_id = u.id
+                ORDER BY ri.id
+                """).fetchall()
+        finally:
+            connection.close()
+    except (OSError, sqlite3.Error) as error:
+        raise DataFileError(
+            f"Не вдалося прочитати базу даних {source}: {error}"
+        ) from error
+
+    return _read_rows(rows)
