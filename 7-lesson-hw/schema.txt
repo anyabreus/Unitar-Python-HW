@@ -19,7 +19,7 @@
     id                INTEGER    PRIMARY KEY AUTOINCREMENT
     category_id       INTEGER    FOREIGN KEY → categories(id) NOT NULL
     name              TEXT       NOT NULL UNIQUE
-    quantity          INTEGER    NOT NULL CHECK (quantity > 0)
+    quantity          REAL       NOT NULL CHECK (quantity > 0)
     unit_id           INTEGER    FOREIGN KEY → units(id) NOT NULL
     price             INTEGER    NOT NULL CHECK (price >= 0)
 
