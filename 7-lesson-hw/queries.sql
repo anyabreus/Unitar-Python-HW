@@ -8,19 +8,20 @@
 --    Які записи з таблиці renovation_items мають ціну за одиницю менше 300?
 
 SELECT name, price FROM renovation_items
-WHERE price < 300;
+WHERE price < 300
+ORDER BY price;
 
 --    Результат:
 --      name               price
--- Штукатурка стін	        280
--- Шпаклювання стін	        190
 -- Монтаж електрофурнітури	120
--- Утеплювач	            200
 -- Ґрунтовка	            145
+-- Шпаклювання стін	        190
+-- Утеплювач	            200
+-- Штукатурка стін	        280
 
 
 -- 2) Питання:
---    Які записи з таблиці renovation_items мають найменшу ціну за одиницю?
+--    Як відсортувати всі позиції від найдешевшої?
 
 SELECT name, price FROM renovation_items
 ORDER BY price ASC;
